@@ -7,6 +7,13 @@ export type SpotTag =
 
 export type TimingBehaviorLabel = 'RUNS_LATE' | 'NORMAL' | 'UNPREDICTABLE'
 
+/** Crowd tip on a spot (server: SpotNote). */
+export interface SpotTip {
+  text: string
+  /** When the tip was posted (epoch ms, local display via `formatTipDateTime`). */
+  createdAt: number
+}
+
 export interface Spot {
   id: string
   name?: string
@@ -16,7 +23,7 @@ export interface Spot {
   notSureVotes: number
   lastActiveMinutesAgo: number
   tags: SpotTag[]
-  notes: string[]
+  notes: SpotTip[]
   /** 0–1, used for heatmap intensity */
   activityScore: number
   creatorDeviceId?: string

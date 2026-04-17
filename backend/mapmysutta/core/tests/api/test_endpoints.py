@@ -101,7 +101,10 @@ def test_spot_list_includes_tags_and_notes(api_client: APIClient):
     assert response.status_code == 200
     row = next(r for r in response.data["results"] if r["id"] == str(spot.id))
     assert "open_late" in row["tags"]
-    assert "Great place" in row["notes"]
+    note_texts = [item["text"] for item in row["notes"]]
+    assert "Great place" in note_texts
+    great = next(item for item in row["notes"] if item["text"] == "Great place")
+    assert great.get("created_at") is not None
 
 
 @pytest.mark.django_db
@@ -280,15 +283,15 @@ def test_spot_list_hides_low_karma_notes_from_other_devices(api_client: APIClien
 
     api_client.credentials(HTTP_X_DEVICE_ID=trusted_owner.device_id)
     row_owner = next(r for r in api_client.get("/api/v1/spots").data["results"] if r["id"] == str(spot.id))
-    assert "Low karma tip" not in row_owner["notes"]
+    assert "Low karma tip" not in [n["text"] for n in row_owner["notes"]]
 
     api_client.credentials(HTTP_X_DEVICE_ID=other.device_id)
     row_other = next(r for r in api_client.get("/api/v1/spots").data["results"] if r["id"] == str(spot.id))
-    assert "Low karma tip" not in row_other["notes"]
+    assert "Low karma tip" not in [n["text"] for n in row_other["notes"]]
 
     api_client.credentials(HTTP_X_DEVICE_ID=low_author.device_id)
     row_author = next(r for r in api_client.get("/api/v1/spots").data["results"] if r["id"] == str(spot.id))
-    assert "Low karma tip" in row_author["notes"]
+    assert "Low karma tip" in [n["text"] for n in row_author["notes"]]
 
 
 @pytest.mark.django_db
@@ -300,7 +303,7 @@ def test_spot_list_shows_note_from_high_karma_author_to_any_viewer(api_client: A
 
     api_client.credentials(HTTP_X_DEVICE_ID=viewer.device_id)
     row = next(r for r in api_client.get("/api/v1/spots").data["results"] if r["id"] == str(spot.id))
-    assert "Trusted tip" in row["notes"]
+    assert "Trusted tip" in [n["text"] for n in row["notes"]]
 
 
 @pytest.mark.django_db

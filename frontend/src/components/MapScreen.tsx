@@ -4,7 +4,7 @@ import suttaImg from '@/assets/sutta.png'
 
 import { useAppState } from '@/hooks/useAppState'
 import { useUserLocation } from '@/hooks/useUserLocation'
-import { formatDistance, formatLastSeen } from '@/lib/format'
+import { formatDistance, formatLastSeen, formatTipDateTime } from '@/lib/format'
 import { minutesSinceOpenConfirmation } from '@/lib/spotRecency'
 import {
   openGoogleMapsDirections,
@@ -711,10 +711,13 @@ export function MapScreen() {
                       ) : (
                         detailsSpot.notes.map((n, i) => (
                           <li
-                            key={`${i}-${n.slice(0, 12)}`}
+                            key={`${n.createdAt}-${i}-${n.text.slice(0, 8)}`}
                             className="mb-1 last:mb-0 rounded-md border border-border/80 bg-surface-900/50 px-2 py-1 text-[11px] text-foreground/90"
                           >
-                            {n}
+                            <p className="whitespace-pre-wrap break-words">{n.text}</p>
+                            <p className="mt-0.5 text-[10px] text-muted">
+                              {formatTipDateTime(n.createdAt)}
+                            </p>
                           </li>
                         ))
                       )}

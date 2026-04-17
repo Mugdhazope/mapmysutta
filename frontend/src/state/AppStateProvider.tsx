@@ -485,7 +485,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             if (s.id !== id) return s
             return {
               ...s,
-              notes: [...s.notes, t],
+              notes: [...s.notes, { text: t, createdAt: Date.now() }],
               lastActiveMinutesAgo: Math.min(s.lastActiveMinutesAgo, 20),
             }
           }),

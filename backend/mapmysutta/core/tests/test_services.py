@@ -108,6 +108,56 @@ def test_compute_is_likely_open_now_false_after_evening_close_despite_recent_vot
     assert compute_is_likely_open_now(spot, time(20, 0), now=now) is False
 
 
+def test_compute_is_likely_open_now_uses_metrics_typical_close_when_no_crowd_usual(db):
+    """Auto typical_close ~4am without SpotUsualTiming: evening is still inside the window."""
+    spot = SpotFactory()
+    ist = ZoneInfo(str(settings.TIME_ZONE))
+    now = datetime(2026, 6, 15, 22, 0, 0, tzinfo=ist)
+    SpotMetrics.objects.update_or_create(
+        spot=spot,
+        defaults={
+            "typical_close_time": time(4, 0),
+            "last_confirmed_at": None,
+        },
+    )
+    spot.refresh_from_db()
+
+    assert compute_is_likely_open_now(spot, None, now=now) is True
+
+
+def test_compute_is_likely_open_now_false_after_late_typical_close_without_crowd_usual(db):
+    spot = SpotFactory()
+    ist = ZoneInfo(str(settings.TIME_ZONE))
+    now = datetime(2026, 6, 15, 5, 0, 0, tzinfo=ist)
+    SpotMetrics.objects.update_or_create(
+        spot=spot,
+        defaults={
+            "typical_close_time": time(4, 0),
+            "last_confirmed_at": now - timedelta(minutes=10),
+        },
+    )
+    spot.refresh_from_db()
+
+    assert compute_is_likely_open_now(spot, None, now=now) is False
+
+
+def test_compute_is_likely_open_now_false_after_evening_metrics_typical_despite_recent_vote(db):
+    """Metrics-only typical 20:00: past close must not be overridden by a recent open vote."""
+    spot = SpotFactory()
+    ist = ZoneInfo(str(settings.TIME_ZONE))
+    now = datetime(2026, 6, 15, 22, 0, 0, tzinfo=ist)
+    SpotMetrics.objects.update_or_create(
+        spot=spot,
+        defaults={
+            "typical_close_time": time(20, 0),
+            "last_confirmed_at": now - timedelta(minutes=12),
+        },
+    )
+    spot.refresh_from_db()
+
+    assert compute_is_likely_open_now(spot, None, now=now) is False
+
+
 def test_compute_typical_close_time_picks_latest_qualifying_hour(db):
     spot = SpotFactory()
     d1 = DeviceFactory(karma=80)

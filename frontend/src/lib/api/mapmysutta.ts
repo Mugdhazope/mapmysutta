@@ -12,6 +12,11 @@ export type CaptchaPayload = {
   recaptchaManualToken?: string
 }
 
+export type SpotNoteRowDto = {
+  text: string
+  created_at: string
+}
+
 export type SpotRowDto = {
   id: string
   name: string | null
@@ -24,7 +29,7 @@ export type SpotRowDto = {
   last_confirmed_at: string | null
   is_own_spot: boolean
   tags: string[]
-  notes: string[]
+  notes: SpotNoteRowDto[]
   usual_open_until?: string | null
   timing_confidence?: number
   timing_label?: string | null

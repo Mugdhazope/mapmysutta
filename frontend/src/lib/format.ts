@@ -5,6 +5,15 @@ export function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(1)}km`
 }
 
+/** Local calendar date + time for a crowd tip timestamp. */
+export function formatTipDateTime(epochMs: number): string {
+  if (!Number.isFinite(epochMs)) return ''
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(epochMs)
+}
+
 export function formatLastSeen(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes >= 9000) return 'No open check-in yet'
   if (minutes <= 1) return 'just now'

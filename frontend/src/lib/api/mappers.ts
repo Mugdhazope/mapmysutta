@@ -1,5 +1,5 @@
 import type { SpotRowDto, SpotTimingAggregateDto } from '@/lib/api/mapmysutta'
-import type { Spot, SpotTag, TimingBehaviorLabel } from '@/types/spot'
+import type { Spot, SpotTag, SpotTip, TimingBehaviorLabel } from '@/types/spot'
 
 const TAG_API_TO_UI: Record<string, SpotTag> = {
   cash_only: 'cashOnly',
@@ -55,6 +55,20 @@ export function timingAggregateToSpotPatch(
   }
 }
 
+function mapNotesFromApi(rows: SpotRowDto['notes']): SpotTip[] {
+  const out: SpotTip[] = []
+  for (const n of rows ?? []) {
+    const text = typeof n.text === 'string' ? n.text.trim() : ''
+    if (!text) continue
+    const createdAt = Date.parse(n.created_at)
+    out.push({
+      text,
+      createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+    })
+  }
+  return out
+}
+
 export function apiRowToSpot(row: SpotRowDto, deviceId: string): Spot {
   const tags: SpotTag[] = []
   for (const t of row.tags) {
@@ -74,7 +88,7 @@ export function apiRowToSpot(row: SpotRowDto, deviceId: string): Spot {
     notSureVotes: row.not_sure_votes,
     lastActiveMinutesAgo,
     tags,
-    notes: [...row.notes],
+    notes: mapNotesFromApi(row.notes),
     activityScore,
     creatorDeviceId: row.is_own_spot ? deviceId : undefined,
     createdAt: row.last_confirmed_at

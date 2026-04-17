@@ -111,6 +111,14 @@ def compute_is_likely_open_now(spot: Spot, avg_time: time | None, now: datetime 
         return False
 
     metrics = getattr(spot, "metrics", None)
+    typical_close = getattr(metrics, "typical_close_time", None) if metrics else None
+    # No crowd-submitted usual hours: infer the open window from auto typical_close_time
+    # (e.g. metrics say "open until ~4am") so 22:00 is still inside the window.
+    if typical_close is not None and is_reasonable_usual_time(typical_close):
+        if _is_before_usual_close(now_local, typical_close):
+            return True
+        return False
+
     if metrics is None or metrics.last_confirmed_at is None:
         return False
 

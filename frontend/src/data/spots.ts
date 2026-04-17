@@ -1,7 +1,14 @@
-import type { Spot } from '@/types/spot'
+import type { Spot, SpotTip } from '@/types/spot'
 
 /** Demo center: Lower Parel-ish, Mumbai */
 export const DEFAULT_CENTER: [number, number] = [19.0058, 72.8276]
+
+function seedTip(text: string, hoursAgo: number): SpotTip {
+  return {
+    text,
+    createdAt: Date.now() - hoursAgo * 60 * 60 * 1000,
+  }
+}
 
 export const SEED_SPOTS: Spot[] = [
   {
@@ -14,9 +21,9 @@ export const SEED_SPOTS: Spot[] = [
     lastActiveMinutesAgo: 13,
     tags: ['sometimesClosed', 'cashOnly', 'paanShop'],
     notes: [
-      'Idhar sab kuch late tak',
-      'Card chalata hai',
-      'Raat ke liye option wahi hai',
+      seedTip('Idhar sab kuch late tak', 48),
+      seedTip('Card chalata hai', 12),
+      seedTip('Raat ke liye option wahi hai', 3),
     ],
     activityScore: 0.92,
     usualOpenUntil: '04:00',
@@ -32,7 +39,7 @@ export const SEED_SPOTS: Spot[] = [
     notSureVotes: 1,
     lastActiveMinutesAgo: 45,
     tags: ['sometimesClosed', 'cashOnly'],
-    notes: ['Quiet after 11', 'Matchbox always available'],
+    notes: [seedTip('Quiet after 11', 30), seedTip('Matchbox always available', 6)],
     activityScore: 0.55,
     usualOpenUntil: '03:00',
     isLikelyOpenNow: true,
@@ -45,7 +52,7 @@ export const SEED_SPOTS: Spot[] = [
     notSureVotes: 5,
     lastActiveMinutesAgo: 8,
     tags: ['paanShop'],
-    notes: ['Fast line', 'Sometimes crowded evenings'],
+    notes: [seedTip('Fast line', 2), seedTip('Sometimes crowded evenings', 72)],
     activityScore: 0.88,
     isLikelyOpenNow: true,
   },
@@ -58,7 +65,7 @@ export const SEED_SPOTS: Spot[] = [
     notSureVotes: 2,
     lastActiveMinutesAgo: 200,
     tags: ['cashOnly'],
-    notes: ['Closes early weekdays'],
+    notes: [seedTip('Closes early weekdays', 120)],
     activityScore: 0.22,
   },
   {
@@ -70,7 +77,7 @@ export const SEED_SPOTS: Spot[] = [
     notSureVotes: 0,
     lastActiveMinutesAgo: 25,
     tags: ['sometimesClosed'],
-    notes: ['raat ko milta hai', 'cash only'],
+    notes: [seedTip('raat ko milta hai', 8), seedTip('cash only', 24)],
     activityScore: 0.72,
     usualOpenUntil: '05:00',
     isLikelyOpenNow: true,
@@ -97,7 +104,7 @@ export const SEED_SPOTS: Spot[] = [
     notSureVotes: 2,
     lastActiveMinutesAgo: 5,
     tags: ['sometimesClosed', 'cashOnly', 'paanShop', 'cigarettesOnly'],
-    notes: ['Chai solid', 'Open till late'],
+    notes: [seedTip('Chai solid', 1), seedTip('Open till late', 18)],
     activityScore: 0.95,
     usualOpenUntil: '04:30',
     timingConfidence: 0.8,

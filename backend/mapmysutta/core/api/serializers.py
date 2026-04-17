@@ -272,18 +272,18 @@ class SpotListSerializer(serializers.ModelSerializer[Spot]):
                 out.append(t.tag)
         return out
 
-    def get_notes(self, obj: Spot) -> list[str]:
+    def get_notes(self, obj: Spot) -> list[dict[str, object]]:
         device = self.context.get("device")
         viewer_pk = device.id if device else None
-        out: list[str] = []
+        out: list[dict[str, object]] = []
         for n in obj.notes.all():
             if len(out) >= self._NOTES_CAP:
                 break
             author = n.device
             if viewer_pk is not None and author.id == viewer_pk:
-                out.append(n.text)
+                out.append({"text": n.text, "created_at": n.created_at})
             elif author.karma >= TRUSTED_CONTRIBUTOR_MIN_KARMA:
-                out.append(n.text)
+                out.append({"text": n.text, "created_at": n.created_at})
         return out
 
     def _timing_payload(self, obj: Spot) -> tuple[object, float, float]:
