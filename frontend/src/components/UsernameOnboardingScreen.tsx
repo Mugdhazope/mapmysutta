@@ -3,6 +3,7 @@ import { useState } from 'react'
 import suttaImg from '@/assets/sutta.png'
 import { ApiError } from '@/lib/api/client'
 import { identifyDevice } from '@/lib/api/mapmysutta'
+import { validateUsernameInput } from '@/lib/validation/inputLimits'
 import { getDeviceId, setUsername, syncDeviceFromServer } from '@/state/engagement'
 
 import { ThemeToggle } from './ThemeToggle'
@@ -22,12 +23,17 @@ export function UsernameOnboardingScreen({ onIdentified }: UsernameOnboardingScr
       setError('Please choose a username.')
       return
     }
+    const usernameError = validateUsernameInput(usernameDraft)
+    if (usernameError) {
+      setError(usernameError)
+      return
+    }
     setSubmitting(true)
     setError(null)
     try {
       const profile = await identifyDevice(getDeviceId(), normalized)
       setUsername(profile.username)
-      syncDeviceFromServer(profile.karma, profile.username)
+      syncDeviceFromServer(profile.karma, profile.username, profile.access_token)
       onIdentified(profile.username)
     } catch (e) {
       if (e instanceof ApiError && typeof e.body === 'object' && e.body !== null) {
@@ -67,7 +73,7 @@ export function UsernameOnboardingScreen({ onIdentified }: UsernameOnboardingScr
         <input
           value={usernameDraft}
           onChange={(e) => setUsernameDraft(e.target.value)}
-          placeholder="mugdha"
+          placeholder="username"
           autoCapitalize="none"
           autoCorrect="off"
           className="mt-5 w-full rounded-xl border border-border bg-surface-900/80 px-4 py-3 text-base text-foreground placeholder:text-muted/60 outline-none ring-accent/30 focus:ring-2"
